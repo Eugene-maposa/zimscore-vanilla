@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCash Upload | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            background-color: rgba(30, 41, 59, 0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .dropzone:hover {
+            border-color: var(--primary);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        .dropzone.has-file {
+            border-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+        .verification-card {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+        .verification-card.open {
+            display: block;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="mb-6">
+                <h2 class="logo-text">EcoCash Statement Upload</h2>
+                <p class="text-muted text-sm">Upload your EcoCash transaction history to improve your Zimscore.</p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="glass-card p-6 mb-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="upload" class="w-5 h-5 text-primary"></i>
+                    <h3 class="text-sm font-bold">Upload Statement</h3>
+                </div>
+
+                <!-- Info Box -->
+                <div class="p-4 rounded-lg bg-primary/5 border border-primary/20 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="info" class="w-4 h-4 text-primary mt-0.5"></i>
+                        <div class="text-[10px] text-muted-foreground">
+                            <p class="font-bold text-foreground mb-1">How to get your statement:</p>
+                            <ul style="list-style: decimal inside; gap: 0.25rem; display: flex; flex-direction: column;">
+                                <li>Dial *151# → My Account → Statement</li>
+                                <li>Or use the EcoCash App History → Export</li>
+                                <li>Or visit Econet Shop with ID</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropzone -->
+                <label id="dropzone" class="dropzone">
+                    <input type="file" id="file-input" class="hidden" accept=".pdf,.csv,.jpg,.jpeg,.png">
+                    <div id="dropzone-content" class="text-center">
+                        <i data-lucide="upload-cloud" class="w-10 h-10 text-muted mx-auto mb-2"></i>
+                        <p class="text-xs font-medium">Click to select your statement</p>
+                        <p class="text-[10px] text-muted mt-1">PDF, CSV, JPG, or PNG (max 10MB)</p>
+                    </div>
+                </label>
+
+                <!-- Processing UI -->
+                <div id="processing-ui" style="display: none; margin-top: 1.5rem;">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span id="process-label">Verifying Authenticity...</span>
+                        <span id="process-percent">0%</span>
+                    </div>
+                    <div style="height: 0.5rem; background: var(--secondary); border-radius: 9999px; overflow: hidden;">
+                        <div id="process-bar" style="height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-6">
+                    <button onclick="clearFile()" id="clear-btn" class="btn-secondary" style="display: none;">Clear</button>
+                    <button id="upload-btn" onclick="handleUpload()" class="btn-primary" disabled>
+                        <i data-lucide="shield" class="w-4 h-4"></i> Verify & Upload
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="glass-card p-6">
+                <h3 class="text-sm font-bold mb-4">Upload History</h3>
+                <div class="flex flex-col gap-2" id="history-list">
+                    <!-- History items here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="details-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-4">Statement Details</h2>
+            <div id="modal-details-content" class="flex flex-col gap-4">
+                <!-- Data injected here -->
+            </div>
+            <div class="flex justify-end mt-8">
+                <button onclick="closeModal('details-modal')" class="btn-primary" style="width: 100%;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/ecocash-upload.js"></script>
+</body>
+</html>

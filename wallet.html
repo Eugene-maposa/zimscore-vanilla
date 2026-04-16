@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .filter-pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: var(--secondary);
+            color: var(--muted-foreground);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-pill.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 440px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+        .method-btn {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            background-color: var(--secondary);
+        }
+        .method-btn.active {
+            background-color: rgba(37, 99, 235, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="mb-6">
+                <h2 class="logo-text">Wallet</h2>
+                <p class="text-muted text-sm">Manage your funds and transactions</p>
+            </div>
+
+            <!-- Frozen Banner -->
+            <div id="frozen-banner" style="display: none; margin-bottom: 1.5rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 0.875rem;">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span class="font-medium">Wallet is frozen.</span> All outgoing transactions are blocked.
+                    <button onclick="openFreezeModal()" style="margin-left: auto; font-size: 0.75rem; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">Unfreeze</button>
+                </div>
+            </div>
+
+            <!-- Balances -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-muted font-bold">Available Balance</span>
+                        <i data-lucide="wallet" class="w-4 h-4 text-primary"></i>
+                    </div>
+                    <p class="font-bold" style="font-size: 1.5rem;" id="available-balance">$4,250.00</p>
+                    <p class="text-xs text-success mt-1" id="net-trend">84% net</p>
+                </div>
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-muted font-bold">Locked Balance</span>
+                        <i data-lucide="lock" class="w-4 h-4 text-accent"></i>
+                    </div>
+                    <p class="font-bold" style="font-size: 1.5rem;">$750.00</p>
+                    <p class="text-xs text-muted mt-1">In active loans & escrow</p>
+                </div>
+                <div class="glass-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-muted font-bold">Total Balance</span>
+                        <i data-lucide="wallet" class="w-4 h-4 text-success"></i>
+                    </div>
+                    <p class="font-bold" style="font-size: 1.5rem;" id="total-balance">$5,000.00</p>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between mb-6">
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="openDepositModal()" class="btn-primary" id="deposit-btn">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Deposit
+                    </button>
+                    <button onclick="openWithdrawModal()" class="btn-secondary" id="withdraw-btn">
+                        <i data-lucide="minus" class="w-4 h-4"></i> Withdraw
+                    </button>
+                    <button onclick="openFreezeModal()" class="btn-secondary">
+                        <i data-lucide="shield" class="w-4 h-4" id="freeze-icon"></i> <span id="freeze-text">Freeze</span>
+                    </button>
+                    <button onclick="openAlertModal()" class="btn-secondary">
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i> Alert
+                    </button>
+                </div>
+                <div onclick="copyWalletId()" style="cursor: pointer; padding: 0.4rem 0.75rem; border-radius: 0.5rem; background-color: var(--secondary); border: 1px solid var(--border); font-size: 0.75rem; color: var(--muted-foreground);" class="flex items-center gap-2">
+                    <i data-lucide="copy" class="w-3 h-3"></i> Wallet ID: ZIM-WAL-TEND-7742
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-success/15"><i data-lucide="arrow-down-left" class="w-5 h-5 text-success"></i></div>
+                    <div>
+                        <p class="text-xs text-muted">Total Income</p>
+                        <p class="font-bold text-success" id="total-income">$5,400.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-destructive/15"><i data-lucide="arrow-up-right" class="w-5 h-5 text-destructive"></i></div>
+                    <div>
+                        <p class="text-xs text-muted">Total Expenses</p>
+                        <p class="font-bold text-destructive" id="total-expenses">$1,150.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Ledger -->
+            <div class="glass-card">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6">
+                    <h3 class="text-lg font-bold">Transaction Ledger</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportCSV()" class="btn-secondary text-xs" style="padding: 0.4rem 0.75rem;">
+                            <i data-lucide="download" class="w-3 h-3"></i> Export CSV
+                        </button>
+                        <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg">
+                            <button onclick="setFilter('all')" class="tab-btn active" id="f-all" style="padding: 0.3rem 0.75rem;">All</button>
+                            <button onclick="setFilter('credit')" class="tab-btn" id="f-credit" style="padding: 0.3rem 0.75rem;">Income</button>
+                            <button onclick="setFilter('debit')" class="tab-btn" id="f-debit" style="padding: 0.3rem 0.75rem;">Expenses</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Pills -->
+                <div class="flex gap-2 flex-wrap mb-4" id="category-pills">
+                    <!-- Pills injected here -->
+                </div>
+
+                <!-- Search -->
+                <div style="position: relative; margin-bottom: 1.5rem;">
+                    <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                    <input id="search-input" type="text" placeholder="Search by description, reference..." style="width: 100%; padding: 0.625rem 0.75rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+
+                <!-- Table/List -->
+                <div id="tx-list" class="flex flex-col gap-1">
+                    <!-- Transactions here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Deposit Modal -->
+    <div id="deposit-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Deposit Funds</h2>
+            <p class="text-xs text-muted mb-4">Add money to your ZimScore wallet</p>
+            
+            <label class="text-xs font-bold mb-2 block">Payment Method</label>
+            <div class="grid grid-cols-4 gap-2 mb-4">
+                <button onclick="setMethod('ecocash')" class="method-btn active" id="m-ecocash">EcoCash</button>
+                <button onclick="setMethod('bank')" class="method-btn" id="m-bank">Bank</button>
+                <button onclick="setMethod('paynow')" class="method-btn" id="m-paynow">Paynow</button>
+                <button onclick="setMethod('cash')" class="method-btn" id="m-cash">Cash</button>
+            </div>
+
+            <label class="text-xs font-bold mb-2 block">Amount (USD)</label>
+            <input id="dep-amount" type="number" placeholder="0.00" class="mb-2" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+            
+            <div class="flex gap-2 mb-4">
+                <button onclick="setDepAmt(50)" class="filter-pill">$50</button>
+                <button onclick="setDepAmt(100)" class="filter-pill">$100</button>
+                <button onclick="setDepAmt(250)" class="filter-pill">$250</button>
+                <button onclick="setDepAmt(500)" class="filter-pill">$500</button>
+            </div>
+
+            <div id="ecocash-field" class="flex flex-col gap-2 mb-4">
+                <label class="text-xs font-bold">EcoCash Number</label>
+                <input id="dep-phone" type="text" placeholder="077X XXX XXXX" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+            </div>
+
+            <div class="flex gap-2 justify-end mt-6">
+                <button onclick="closeModal('deposit-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="handleDeposit()" class="btn-primary" id="dep-confirm">Deposit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Freeze Modal -->
+    <div id="freeze-modal" class="modal-overlay">
+        <div class="modal-content text-center" style="text-align: center;">
+            <i data-lucide="shield" class="w-12 h-12 mb-4 mx-auto" id="freeze-modal-icon"></i>
+            <h2 class="logo-text mb-2" id="freeze-modal-title">Freeze Wallet</h2>
+            <p class="text-sm text-muted mb-6" id="freeze-modal-desc">Block all outgoing transactions immediately. Use this if you suspect fraud.</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeModal('freeze-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="toggleFreeze()" class="btn-primary" id="freeze-confirm-btn">Confirm Freeze</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/wallet.js"></script>
+</body>
+</html>

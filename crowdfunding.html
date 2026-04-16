@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crowdfunding | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .cat-pill {
+            padding: 0.4rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            background-color: var(--secondary);
+            color: var(--muted-foreground);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .cat-pill.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .project-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            background-color: rgba(30, 41, 59, 0.3);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .project-card:hover {
+            border-color: var(--primary);
+        }
+        .progress-full {
+            height: 0.5rem;
+            background-color: var(--secondary);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), #10b981);
+            border-radius: 9999px;
+        }
+        .milestone-dots {
+            display: flex;
+            gap: 4px;
+            margin-top: 0.5rem;
+        }
+        .milestone-dot {
+            flex: 1;
+            height: 4px;
+            border-radius: 9999px;
+            background-color: var(--secondary);
+        }
+        .milestone-dot.done { background-color: var(--success); }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .rt-pill {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            font-size: 0.65rem;
+            color: var(--muted-foreground);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="logo-text">Crowdfunding</h2>
+                    <p class="text-muted text-sm">Fund projects · Milestone-based escrow · Track returns</p>
+                </div>
+                <button onclick="openModal('create-modal')" class="btn-primary">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Create Campaign
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-primary"><i data-lucide="rocket" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Active Campaigns</p>
+                        <p class="font-bold text-lg" id="stat-active">8</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-success"><i data-lucide="heart" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Your Contributions</p>
+                        <p class="font-bold text-lg" id="stat-backed">$0.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-accent"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Projects Backed</p>
+                        <p class="font-bold text-lg" id="stat-count">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg mb-6 max-w-xs">
+                <button onclick="setMainTab('browse')" class="tab-btn active" id="tab-browse">Browse</button>
+                <button onclick="setMainTab('my-backings')" class="tab-btn" id="tab-my-backings">My Backings</button>
+            </div>
+
+            <!-- Browse Content -->
+            <div id="content-browse" class="tab-content active" style="display: block;">
+                <!-- Search & Filter Bar -->
+                <div class="flex flex-col md:flex-row gap-3 mb-6">
+                    <div style="position: relative; flex: 1;">
+                        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                        <input id="proj-search" type="text" placeholder="Search projects..." style="width: 100%; padding: 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                    </div>
+                    <div class="flex gap-1.5 flex-wrap" id="category-filters">
+                        <!-- Filters injected here -->
+                    </div>
+                </div>
+
+                <!-- Projects Grid -->
+                <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards injected here -->
+                </div>
+            </div>
+
+            <!-- My Backings Content -->
+            <div id="content-my-backings" class="tab-content" style="display: none;">
+                <div class="text-center py-12 text-muted-foreground" id="empty-backings">
+                    <i data-lucide="heart" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                    <p class="text-sm">You haven't backed any projects yet.</p>
+                </div>
+                <div id="backing-list" class="flex flex-col gap-3"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Back Project Modal -->
+    <div id="back-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2" id="back-title">Back Project</h2>
+            <p class="text-[10px] text-muted mb-4">Funds held in escrow until milestones approved.</p>
+            
+            <div class="p-3 rounded-lg bg-secondary/30 border border-border text-[11px] mb-4 flex flex-col gap-2">
+                <div class="flex justify-between"><span class="text-muted">Goal</span><span id="back-goal">$0.00</span></div>
+                <div class="flex justify-between"><span class="text-muted">Raised</span><span class="text-success" id="back-raised">$0.00</span></div>
+                <div class="flex justify-between"><span class="text-muted">Return Type</span><span id="back-return">Equity</span></div>
+            </div>
+
+            <div class="flex flex-col gap-2 mb-4">
+                <label class="text-xs font-bold">Amount (USD)</label>
+                <input id="back-amt-input" type="number" placeholder="0.00" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                <div class="flex gap-2 mt-1">
+                    <button onclick="setBackAmt(25)" class="cat-pill">$25</button>
+                    <button onclick="setBackAmt(50)" class="cat-pill">$50</button>
+                    <button onclick="setBackAmt(100)" class="cat-pill">$100</button>
+                    <button onclick="setBackAmt(250)" class="cat-pill">$250</button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-6">
+                <button onclick="closeModal('back-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="submitBacking()" class="btn-primary">Contribute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Modal -->
+    <div id="create-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Create Campaign</h2>
+            <p class="text-[10px] text-muted mb-6">Launch a crowdfunding campaign with milestones.</p>
+            
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Project Title</label>
+                    <input type="text" placeholder="e.g. Solar Panels for School" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Pitch Description</label>
+                    <textarea placeholder="Describe impact and goals..." style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; min-height: 80px;"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-bold">Funding Goal (USD)</label>
+                        <input type="number" placeholder="5000" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-bold">Duration (days)</label>
+                        <select style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                            <option>30</option><option>60</option><option>90</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Business Plan (PDF)</label>
+                    <div style="border: 2px dashed var(--border); padding: 1rem; border-radius: 0.5rem; text-align: center; background: var(--secondary); cursor: pointer;">
+                        <p class="text-[10px] text-muted">Click to upload doc</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('create-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="alert('Campaign submitted for review')" class="btn-primary">Launch Campaign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-1" id="det-title">Project Title</h2>
+            <p class="text-[10px] text-muted mb-4" id="det-creator">by Creator</p>
+            
+            <p class="text-xs text-muted-foreground mb-4" id="det-desc">Full project description...</p>
+            
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <div class="p-2 rounded-lg bg-secondary/30 border border-border text-center">
+                    <p class="text-[9px] text-muted">Goal</p>
+                    <p class="font-bold text-xs" id="det-goal">$0</p>
+                </div>
+                <div class="p-2 rounded-lg bg-secondary/30 border border-border text-center">
+                    <p class="text-[9px] text-muted">Raised</p>
+                    <p class="font-bold text-xs text-success" id="det-raised">$0</p>
+                </div>
+                <div class="p-2 rounded-lg bg-secondary/30 border border-border text-center">
+                    <p class="text-[9px] text-muted">Return</p>
+                    <p class="font-bold text-xs" id="det-return">Equity</p>
+                </div>
+            </div>
+
+            <div class="space-y-2" id="det-milestones">
+                <!-- Milestones injected here -->
+            </div>
+
+            <button onclick="closeModal('detail-modal')" class="btn-primary mt-6" style="width: 100%;">Close</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/crowdfunding.js"></script>
+</body>
+</html>

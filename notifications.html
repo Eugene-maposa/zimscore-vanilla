@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: var(--secondary);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .notif-item.unread {
+            background-color: rgba(30, 41, 59, 0.4);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+        .notif-item.unread::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+        .notif-icon-box {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            flex-shrink: 0;
+        }
+        .notif-alert { background-color: rgba(239, 68, 68, 0.15); color: var(--destructive); }
+        .notif-info { background-color: rgba(37, 99, 235, 0.15); color: var(--primary); }
+        .notif-success { background-color: rgba(16, 185, 129, 0.15); color: var(--success); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="logo-text">Notifications</h2>
+                    <p class="text-muted text-sm">Stay updated with your account activity</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="markAllRead()" class="btn-secondary">
+                        <i data-lucide="check" class="w-4 h-4"></i> Mark all read
+                    </button>
+                    <button onclick="clearAll()" class="btn-secondary">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Clear all
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg mb-6 max-w-md overflow-x-auto">
+                <button onclick="setFilter('all')" class="tab-btn active" id="f-all">All</button>
+                <button onclick="setFilter('alert')" class="tab-btn" id="f-alert">Alerts</button>
+                <button onclick="setFilter('loan')" class="tab-btn" id="f-loan">Loans</button>
+                <button onclick="setFilter('system')" class="tab-btn" id="f-system">System</button>
+            </div>
+
+            <!-- Notification List -->
+            <div id="notif-list" class="flex flex-col gap-3">
+                <!-- Notifications injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/notifications.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="page-gradient"></div>
+    
+    <div style="width: 100%; max-width: 400px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <a href="index.html" class="flex items-center gap-2" style="justify-content: center; margin-bottom: 1.5rem;">
+                <div class="logo-icon" style="width: 2.5rem; height: 2.5rem;">
+                    <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="logo-text" style="font-size: 1.5rem;">ZimScore</span>
+            </a>
+            <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Welcome Back</h1>
+            <p class="text-sm text-muted">Sign in to your account</p>
+        </div>
+
+        <div class="glass-card">
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-bold">Email</label>
+                    <div style="position: relative;">
+                        <i data-lucide="mail" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                        <input id="email" type="email" placeholder="you@example.com" style="width: 100%; padding: 0.625rem 0.75rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;" onkeydown="if(event.key === 'Enter') handleLogin()">
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-bold">Password</label>
+                    <div style="position: relative;">
+                        <i data-lucide="lock" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                        <input id="password" type="password" placeholder="••••••••" style="width: 100%; padding: 0.625rem 2.5rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;" onkeydown="if(event.key === 'Enter') handleLogin()">
+                        <button id="toggle-password" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted-foreground);"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <button onclick="handleLogin()" id="login-btn" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                    Sign In
+                </button>
+
+                <p style="text-align: center; font-size: 0.875rem; color: var(--muted-foreground); margin-top: 1rem;">
+                    Don't have an account? <a href="register.html" style="color: var(--primary); font-weight: 500;">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/auth.js"></script>
+    <script>
+        // Redirect if already logged in
+        if (Auth.getUser()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Password Toggle
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('toggle-password');
+        toggleBtn.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            toggleBtn.innerHTML = `<i data-lucide="${type === 'password' ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>`;
+            lucide.createIcons();
+        });
+
+        // Handle Login
+        function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('login-btn');
+
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+
+            loginBtn.innerHTML = 'Signing in...';
+            loginBtn.disabled = true;
+
+            setTimeout(() => {
+                if (Auth.login(email, password)) {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert('Login failed');
+                    loginBtn.innerHTML = 'Sign In';
+                    loginBtn.disabled = false;
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>

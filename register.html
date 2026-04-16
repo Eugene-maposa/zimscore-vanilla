@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .step-num {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--secondary);
+            color: var(--muted-foreground);
+            transition: all 0.3s ease;
+        }
+        .step-num.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        .step-num.done {
+            background-color: #10b981;
+            color: white;
+        }
+        .step-line {
+            height: 2px;
+            flex: 1;
+            background-color: var(--border);
+        }
+        .step-line.done {
+            background-color: #10b981;
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step.active {
+            display: block;
+        }
+    </style>
+</head>
+<body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="page-gradient"></div>
+    
+    <div style="width: 100%; max-width: 500px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <a href="index.html" class="flex items-center gap-2" style="justify-content: center; margin-bottom: 1.5rem;">
+                <div class="logo-icon" style="width: 2.5rem; height: 2.5rem;">
+                    <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="logo-text" style="font-size: 1.5rem;">ZimScore</span>
+            </a>
+            <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Create Account</h1>
+            <p class="text-sm text-muted">Complete all steps to get verified</p>
+        </div>
+
+        <!-- Stepper -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 2rem; padding: 0 1rem;">
+            <div id="step-1-num" class="step-num active">1</div>
+            <div id="line-1" class="step-line"></div>
+            <div id="step-2-num" class="step-num">2</div>
+            <div id="line-2" class="step-line"></div>
+            <div id="step-3-num" class="step-num">3</div>
+            <div id="line-3" class="step-line"></div>
+            <div id="step-4-num" class="step-num">4</div>
+        </div>
+
+        <div class="glass-card">
+            <!-- Step 1: Account -->
+            <div id="step-1" class="form-step active">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-bold">Full Name</label>
+                        <div style="position: relative;">
+                            <i data-lucide="user" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                            <input id="fullName" type="text" placeholder="Tendai Moyo" style="width: 100%; padding: 0.625rem 0.75rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-bold">Email</label>
+                        <div style="position: relative;">
+                            <i data-lucide="mail" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                            <input id="email" type="email" placeholder="you@example.com" style="width: 100%; padding: 0.625rem 0.75rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-bold">Password</label>
+                        <div style="position: relative;">
+                            <i data-lucide="lock" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                            <input id="password" type="password" placeholder="••••••••" style="width: 100%; padding: 0.625rem 0.75rem 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: National ID -->
+            <div id="step-2" class="form-step">
+                <p class="text-sm text-muted" style="margin-bottom: 1rem;">Upload clear images of both sides of your <strong>Zimbabwean National ID</strong>.</p>
+                <div style="display: grid; gap: 1rem;">
+                    <div style="border: 2px dashed var(--border); border-radius: 0.75rem; padding: 2rem; text-align: center; background-color: var(--secondary);">
+                        <i data-lucide="upload" class="w-8 h-8 text-muted" style="margin-bottom: 0.5rem;"></i>
+                        <p class="text-xs text-muted">Click to upload Front Side</p>
+                    </div>
+                    <div style="border: 2px dashed var(--border); border-radius: 0.75rem; padding: 2rem; text-align: center; background-color: var(--secondary);">
+                        <i data-lucide="upload" class="w-8 h-8 text-muted" style="margin-bottom: 0.5rem;"></i>
+                        <p class="text-xs text-muted">Click to upload Back Side</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Photo -->
+            <div id="step-3" class="form-step">
+                <p class="text-sm text-muted" style="margin-bottom: 1.5rem; text-align: center;">Take a clear passport-size photo of your face.</p>
+                <div style="width: 10rem; height: 10rem; border: 2px dashed var(--border); border-radius: 1rem; margin: 0 auto; display: flex; align-items: center; justify-content: center; background-color: var(--secondary);">
+                    <i data-lucide="camera" class="w-10 h-10 text-muted"></i>
+                </div>
+                <p class="text-xs text-muted" style="text-align: center; margin-top: 1rem;">Tap to open camera</p>
+            </div>
+
+            <!-- Step 4: Review -->
+            <div id="step-4" class="form-step">
+                <p class="text-sm text-muted" style="margin-bottom: 1rem;">Please review your details before submitting.</p>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                        <span class="text-muted">Name</span>
+                        <span id="review-name" class="font-bold">Tendai Moyo</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                        <span class="text-muted">Email</span>
+                        <span id="review-email" class="font-bold">you@example.com</span>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; background-color: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); padding: 0.75rem; border-radius: 0.5rem;">
+                    <p style="font-size: 0.75rem; color: #fbbf24;"><strong>Notice:</strong> Your documents will be securely processed for identity verification.</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div style="display: flex; gap: 0.75rem; margin-top: 2rem;">
+                <button id="prev-btn" class="btn-secondary" style="flex: 1; display: none;">Back</button>
+                <button id="next-btn" class="btn-primary" style="flex: 1; justify-content: center;">Next</button>
+            </div>
+
+            <p style="text-align: center; font-size: 0.875rem; color: var(--muted-foreground); margin-top: 1.5rem;">
+                Already have an account? <a href="login.html" style="color: var(--primary); font-weight: 500;">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/auth.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                if (currentStep === 1) {
+                    const name = document.getElementById('fullName').value;
+                    const email = document.getElementById('email').value;
+                    if (!name || !email) {
+                        alert('Please fill in your name and email');
+                        return;
+                    }
+                    document.getElementById('review-name').innerText = name;
+                    document.getElementById('review-email').innerText = email;
+                }
+                goToStep(currentStep + 1);
+            } else {
+                handleRegister();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        });
+
+        function goToStep(step) {
+            // Update UI
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${step}`).classList.add('active');
+
+            // Update Stepper
+            if (step > currentStep) {
+                document.getElementById(`step-${currentStep}-num`).classList.add('done');
+                document.getElementById(`step-${currentStep}-num`).innerHTML = '✓';
+                if (currentStep < totalSteps) document.getElementById(`line-${currentStep}`).classList.add('done');
+            } else {
+                document.getElementById(`step-${step}-num`).classList.remove('done');
+                document.getElementById(`step-${step}-num`).innerHTML = step;
+                if (step < totalSteps) document.getElementById(`line-${step}`).classList.remove('done');
+            }
+
+            document.getElementById(`step-${step}-num`).classList.add('active');
+            
+            currentStep = step;
+
+            // Update Buttons
+            prevBtn.style.display = currentStep === 1 ? 'none' : 'block';
+            nextBtn.innerText = currentStep === totalSteps ? 'Create Account' : 'Next';
+            
+            lucide.createIcons();
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            
+            nextBtn.innerText = 'Creating...';
+            nextBtn.disabled = true;
+
+            setTimeout(() => {
+                if (Auth.register(name, email, 'password')) {
+                    alert('Account created successfully!');
+                    window.location.href = 'dashboard.html';
+                }
+            }, 1000);
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

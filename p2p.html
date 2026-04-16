@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Lending | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .loan-card {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .loan-card:hover {
+            border-color: var(--primary);
+        }
+        .loan-card.selected {
+            background-color: rgba(37, 99, 235, 0.05);
+            border-color: var(--primary);
+        }
+        .risk-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .risk-low { color: var(--success); background-color: rgba(16, 185, 129, 0.15); }
+        .risk-medium { color: var(--accent); background-color: rgba(234, 179, 8, 0.15); }
+        .risk-high { color: var(--destructive); background-color: rgba(239, 68, 68, 0.15); }
+        
+        .progress-mini {
+            height: 0.375rem;
+            background-color: var(--secondary);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-mini-fill {
+            height: 100%;
+            background-color: var(--primary);
+        }
+        
+        .bid-area {
+            display: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .bid-area.open {
+            display: block;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="logo-text">P2P Lending</h2>
+                    <p class="text-muted text-sm">$5–$500 loans · 7–90 days · All funds via wallet</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openModal('dispute-modal')" class="btn-secondary">
+                        <i data-lucide="flag" class="w-4 h-4"></i> Dispute
+                    </button>
+                    <button onclick="openModal('request-modal')" class="btn-primary">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Request Loan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Global Stats -->
+            <div class="grid grid-cols-3 gap-4 mb-6">
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-primary"><i data-lucide="users" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Active Listings</p>
+                        <p class="font-bold text-lg" id="stat-active">12</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-success"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Your Investments</p>
+                        <p class="font-bold text-lg" id="stat-invested">$0.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-accent"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Your Requests</p>
+                        <p class="font-bold text-lg" id="stat-requests">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Disclaimer -->
+            <div id="risk-disclaimer" class="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 mb-6">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 mt-0.5"></i>
+                    <div class="flex-1">
+                        <p class="text-sm font-bold" style="color: #fbbf24;">Lending Risk Disclaimer</p>
+                        <p class="text-xs mt-1" style="color: rgba(251, 191, 36, 0.7);">Lending carries financial risk. You may lose your capital if the borrower defaults.</p>
+                        <label class="flex items-center gap-2 mt-3 cursor-pointer">
+                            <input type="checkbox" id="risk-ack" class="rounded">
+                            <span class="text-xs" style="color: #fbbf24;">I understand and accept the risks</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg mb-6 max-w-md">
+                <button onclick="setMainTab('browse')" class="tab-btn active" id="tab-browse">Browse Loans</button>
+                <button onclick="setMainTab('my-bids')" class="tab-btn" id="tab-my-bids">My Bids</button>
+                <button onclick="setMainTab('my-requests')" class="tab-btn" id="tab-my-requests">My Requests</button>
+            </div>
+
+            <!-- Browse Content -->
+            <div id="content-browse" class="tab-content active" style="display: block;">
+                <!-- Search & Filters -->
+                <div class="flex flex-col md:flex-row gap-3 mb-6">
+                    <div style="position: relative; flex: 1;">
+                        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                        <input id="loan-search" type="text" placeholder="Search borrowers or purposes..." style="width: 100%; padding: 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                    </div>
+                    <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg">
+                        <button onclick="setRiskFilter('all')" class="tab-btn active text-[10px] p-2" id="risk-all">All</button>
+                        <button onclick="setRiskFilter('low')" class="tab-btn text-[10px] p-2" id="risk-low">Low</button>
+                        <button onclick="setRiskFilter('medium')" class="tab-btn text-[10px] p-2" id="risk-medium">Med</button>
+                        <button onclick="setRiskFilter('high')" class="tab-btn text-[10px] p-2" id="risk-high">High</button>
+                    </div>
+                </div>
+
+                <!-- Loan List -->
+                <div id="loan-list" class="flex flex-col gap-4">
+                    <!-- Cards injected here -->
+                </div>
+            </div>
+
+            <!-- Other Tabs Content -->
+            <div id="content-my-bids" class="tab-content" style="display: none;">
+                <div class="text-center py-12 text-muted-foreground">
+                    <i data-lucide="dollar-sign" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                    <p class="text-sm">You haven't placed any bids yet.</p>
+                </div>
+            </div>
+
+            <div id="content-my-requests" class="tab-content" style="display: none;">
+                <div class="text-center py-12 text-muted-foreground">
+                    <i data-lucide="file-text" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                    <p class="text-sm">No loan requests yet.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Request Loan Modal -->
+    <div id="request-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Request Loan</h2>
+            <p class="text-xs text-muted mb-6">Create a request for $5–$500. Your score will be visible to lenders.</p>
+            
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Amount (USD, $5–$500)</label>
+                    <input type="number" placeholder="200" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Purpose</label>
+                    <select style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                        <option>Business Expansion</option>
+                        <option>School Fees</option>
+                        <option>Farm Equipment</option>
+                        <option>Medical Bills</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Max Interest Rate (%)</label>
+                    <input type="number" placeholder="12" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('request-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="alert('Loan request submitted')" class="btn-primary">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispute Modal -->
+    <div id="dispute-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">File a Dispute</h2>
+            <p class="text-xs text-muted mb-6">Disputed loans are placed on hold pending review.</p>
+            
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Reason</label>
+                    <textarea placeholder="Describe the issue..." style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; min-height: 100px;"></textarea>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Evidence</label>
+                    <div style="border: 2px dashed var(--border); padding: 1rem; border-radius: 0.5rem; text-align: center; background-color: var(--secondary);">
+                        <p class="text-[10px] text-muted">Click to upload files</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('dispute-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="alert('Dispute filed successfully')" class="btn-primary" style="background-color: var(--destructive);">File Dispute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Bid Modal -->
+    <div id="confirm-bid-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-4">Confirm Bid</h2>
+            <div id="confirm-bid-details" class="flex flex-col gap-3 text-sm">
+                <!-- Injected via JS -->
+            </div>
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('confirm-bid-modal')" class="btn-secondary">Cancel</button>
+                <button id="real-confirm-bid" class="btn-primary">Confirm Bid</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/p2p.js"></script>
+</body>
+</html>

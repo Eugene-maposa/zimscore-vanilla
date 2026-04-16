@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFI Marketplace | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .mfi-card {
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .product-item {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            background-color: rgba(30, 41, 59, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .product-item.ineligible {
+            opacity: 0.6;
+            background-color: rgba(30, 41, 59, 0.1);
+        }
+        .mfi-logo {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            background-color: rgba(37, 99, 235, 0.2);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="mb-6">
+                <h2 class="logo-text">Microfinance Marketplace</h2>
+                <p class="text-muted text-sm">Browse verified MFIs and apply for loans that match your Zimscore</p>
+            </div>
+
+            <!-- Recommended -->
+            <div class="glass-card p-4 mb-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="check-circle" class="w-4 h-4 text-success"></i>
+                    <span class="text-xs font-bold">Recommended for You</span>
+                    <span class="text-[10px] text-muted">(ZimScore: <span id="user-score">742</span>)</span>
+                </div>
+                <div class="flex gap-2 flex-wrap" id="recommended-list">
+                    <!-- Recommended pills here -->
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div style="position: relative; margin-bottom: 2rem;">
+                <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted-foreground);"></i>
+                <input id="mfi-search" type="text" placeholder="Search MFIs..." style="width: 100%; padding: 0.625rem 2.5rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+            </div>
+
+            <!-- Marketplace List -->
+            <div id="mfi-list">
+                <!-- MFI Cards here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Apply Modal -->
+    <div id="apply-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-1" id="apply-title">Apply for Product</h2>
+            <p class="text-[10px] text-muted mb-4" id="apply-subtitle">at MFI Name — Your score and summary will be shared.</p>
+            
+            <div id="apply-details" class="p-3 rounded-lg bg-secondary/30 border border-border text-[11px] mb-4 flex flex-col gap-2">
+                <!-- Injected via JS -->
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Loan Amount (USD)</label>
+                    <input id="apply-amt-input" type="number" placeholder="Enter amount" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Purpose (optional)</label>
+                    <textarea id="apply-reason" placeholder="Why do you need this loan?" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; min-height: 60px;"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('apply-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="submitApplication()" class="btn-primary">Submit Application</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/mfi.js"></script>
+</body>
+</html>

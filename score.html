@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Score | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .gauge-container {
+            position: relative;
+            width: 240px;
+            height: 120px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+        }
+        .progress-bar {
+            height: 0.5rem;
+            border-radius: 9999px;
+            background-color: var(--secondary);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 1.5s ease-out;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+        .doc-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            background-color: var(--secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .doc-item:hover {
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="logo-text">Your Zimscore</h2>
+                    <p class="text-muted text-sm">AI-powered credit assessment based on verified documents</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openModal('budget-modal')" class="btn-secondary">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Manual Budget
+                    </button>
+                    <button onclick="openModal('upload-modal')" class="btn-primary">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Upload Documents
+                    </button>
+                </div>
+            </div>
+
+            <!-- Max Loan -->
+            <div class="glass-card mb-6 flex items-center justify-between" style="padding: 1rem 1.5rem;">
+                <div>
+                    <p class="text-xs text-muted font-bold">Maximum Eligible Loan Amount</p>
+                    <p class="font-bold" style="font-size: 1.5rem;" id="max-loan">$5,000.00</p>
+                </div>
+                <div style="text-align: right;">
+                    <p class="text-xs text-muted font-bold">Verified Documents</p>
+                    <p class="font-bold" style="font-size: 1.5rem;" id="doc-count">7</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Score Card -->
+                <div class="glass-card flex flex-col items-center justify-center p-8">
+                    <h3 class="text-sm font-bold mb-4">Your Credit Score</h3>
+                    <div class="gauge-container">
+                        <svg class="gauge-svg" viewBox="0 0 100 50">
+                            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="var(--border)" stroke-width="8" />
+                            <path id="gauge-fill" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="var(--primary)" stroke-width="8" stroke-dasharray="126" stroke-dashoffset="126" />
+                        </svg>
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center;">
+                            <span class="font-bold" style="font-size: 2rem;" id="score-val">742</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="font-bold text-lg text-primary" id="band-val">Very Good</span>
+                        <i data-lucide="info" class="w-4 h-4 text-muted cursor-help"></i>
+                    </div>
+                    
+                    <div style="width: 100%; margin-top: 2rem; padding: 1rem; border-radius: 0.75rem; background-color: var(--secondary); border: 1px solid var(--border);">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-muted">Confidence Level</span>
+                            <span class="font-bold" id="conf-val">84%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="conf-fill" class="progress-fill bg-primary" style="width: 84%;"></div>
+                        </div>
+                        <p class="text-center text-xs text-muted mt-2">Last updated: April 15, 2024</p>
+                    </div>
+                </div>
+
+                <!-- History Chart -->
+                <div class="glass-card p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-primary"></i>
+                        <h3 class="text-sm font-bold">Score History</h3>
+                    </div>
+                    <div style="height: 200px; display: flex; align-items: flex-end; gap: 0.5rem; padding-bottom: 2rem; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-left: 1rem;">
+                        <!-- Simple CSS Bar Chart -->
+                        <div style="flex: 1; height: 40%; background: var(--primary); border-radius: 4px 4px 0 0; position: relative;">
+                            <span style="position: absolute; bottom: -1.5rem; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: var(--muted);">JAN</span>
+                        </div>
+                        <div style="flex: 1; height: 55%; background: var(--primary); border-radius: 4px 4px 0 0; position: relative;">
+                            <span style="position: absolute; bottom: -1.5rem; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: var(--muted);">FEB</span>
+                        </div>
+                        <div style="flex: 1; height: 70%; background: var(--primary); border-radius: 4px 4px 0 0; position: relative;">
+                            <span style="position: absolute; bottom: -1.5rem; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: var(--muted);">MAR</span>
+                        </div>
+                        <div style="flex: 1; height: 87%; background: var(--primary); border-radius: 4px 4px 0 0; position: relative;">
+                            <span style="position: absolute; bottom: -1.5rem; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: var(--muted);">APR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="glass-card mb-6 p-6">
+                <h3 class="text-sm font-bold mb-4">Score Breakdown</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="breakdown-list">
+                    <!-- Progress bars here -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-muted">Income Stability (35%)</span>
+                            <span class="font-bold">85/100</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%; background-color: #10b981;"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-muted">Expense Ratio (30%)</span>
+                            <span class="font-bold">72/100</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 72%; background-color: #3b82f6;"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-muted">Payment History (20%)</span>
+                            <span class="font-bold">94/100</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 94%; background-color: #f59e0b;"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-muted">Savings Behaviour (15%)</span>
+                            <span class="font-bold">60/100</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 60%; background-color: #a855f7;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="glass-card p-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="lightbulb" class="w-5 h-5 text-accent"></i>
+                    <h3 class="text-sm font-bold">How to Improve Your Score</h3>
+                </div>
+                <div class="flex flex-col gap-3" id="tips-list">
+                    <!-- Tips here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Upload Documents</h2>
+            <p class="text-xs text-muted mb-4">Upload EcoCash statements or bank records for verification.</p>
+            
+            <div class="flex flex-col gap-2">
+                <div class="doc-item">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-text" class="w-5 h-5 text-muted"></i>
+                        <div>
+                            <p class="text-xs font-bold">EcoCash History</p>
+                            <p class="text-[10px] text-muted">CSV Format</p>
+                        </div>
+                    </div>
+                    <button class="text-xs text-primary font-bold">Upload</button>
+                </div>
+                <div class="doc-item">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="file-text" class="w-5 h-5 text-muted"></i>
+                        <div>
+                            <p class="text-xs font-bold">Bank Statement</p>
+                            <p class="text-[10px] text-muted">PDF / CSV</p>
+                        </div>
+                    </div>
+                    <button class="text-xs text-primary font-bold">Upload</button>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-6">
+                <button onclick="closeModal('upload-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="alert('Documents submitted for processing')" class="btn-primary">Process All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Manual Budget</h2>
+            <p class="text-xs text-muted mb-4">Enter your monthly data for a preliminary score estimate.</p>
+            
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Monthly Income (USD)</label>
+                    <input type="number" placeholder="0.00" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Monthly Expenses (USD)</label>
+                    <input type="number" placeholder="0.00" style="width: 100%; padding: 0.625rem 0.75rem; background-color: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-6">
+                <button onclick="closeModal('budget-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="alert('Budget data received')" class="btn-primary">Submit Estimate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/score.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SME Hub | ZimScore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .expense-bar {
+            height: 0.75rem;
+            background-color: var(--secondary);
+            border-radius: 9999px;
+            overflow: hidden;
+            flex: 1;
+        }
+        .expense-bar-fill {
+            height: 100%;
+            background-color: rgba(239, 68, 68, 0.5);
+            border-radius: 9999px;
+        }
+        .invoice-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: rgba(30, 41, 59, 0.3);
+            border: 1px solid var(--border);
+        }
+        .status-pill {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .status-paid { background-color: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-sent { background-color: rgba(37, 99, 235, 0.15); color: var(--primary); }
+        .status-draft { background-color: var(--secondary); color: var(--muted-foreground); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* Simple CSS Bar Chart */
+        .bar-chart-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 1rem;
+            height: 150px;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .bar-pair {
+            flex: 1;
+            display: flex;
+            gap: 2px;
+            align-items: flex-end;
+            height: 100%;
+            position: relative;
+        }
+        .bar-income { background-color: var(--success); width: 40%; border-radius: 2px 2px 0 0; }
+        .bar-expense { background-color: var(--destructive); width: 40%; border-radius: 2px 2px 0 0; }
+        .bar-label {
+            position: absolute;
+            bottom: -1.5rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--muted-foreground);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="sidebar-root"></div>
+
+        <main class="main-content">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="logo-text" id="biz-name">Moyo Electronics</h2>
+                    <p class="text-muted text-sm flex items-center gap-1">
+                        <i data-lucide="map-pin" class="w-3 h-3"></i> 
+                        <span id="biz-meta">Harare · Retail</span>
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openModal('profile-modal')" class="btn-secondary">
+                        <i data-lucide="building-2" class="w-4 h-4"></i> Profile
+                    </button>
+                    <button onclick="openModal('qr-modal')" class="btn-secondary">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i> QR Pay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-success"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Revenue</p>
+                        <p class="font-bold" id="stat-revenue">$1,450.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-destructive"><i data-lucide="trending-down" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Expenses</p>
+                        <p class="font-bold" id="stat-expenses">$1,130.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-primary"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Net Cash Flow</p>
+                        <p class="font-bold" id="stat-net">$320.00</p>
+                    </div>
+                </div>
+                <div class="glass-card flex items-center gap-3" style="padding: 1rem;">
+                    <div class="p-2 rounded-lg bg-secondary text-accent"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                    <div>
+                        <p class="text-[10px] text-muted font-bold">Invoices</p>
+                        <p class="font-bold" id="stat-invoices">2</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 p-1 bg-secondary/30 rounded-lg mb-6 max-w-md">
+                <button onclick="setMainTab('dashboard')" class="tab-btn active" id="tab-dashboard">Cash Flow</button>
+                <button onclick="setMainTab('invoices')" class="tab-btn" id="tab-invoices">Invoices</button>
+                <button onclick="setMainTab('transactions')" class="tab-btn" id="tab-transactions">Transactions</button>
+            </div>
+
+            <!-- Cash Flow Content -->
+            <div id="content-dashboard" class="tab-content active" style="display: block;">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="glass-card p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-sm font-bold">Income vs Expenses</h3>
+                            <button onclick="alert('Exporting statement...')" class="text-[10px] btn-secondary p-1">Export</button>
+                        </div>
+                        <div class="bar-chart-container">
+                            <div class="bar-pair">
+                                <div class="bar-income" style="height: 60%;"></div>
+                                <div class="bar-expense" style="height: 40%;"></div>
+                                <span class="bar-label">OCT</span>
+                            </div>
+                            <div class="bar-pair">
+                                <div class="bar-income" style="height: 80%;"></div>
+                                <div class="bar-expense" style="height: 50%;"></div>
+                                <span class="bar-label">NOV</span>
+                            </div>
+                            <div class="bar-pair">
+                                <div class="bar-income" style="height: 75%;"></div>
+                                <div class="bar-expense" style="height: 55%;"></div>
+                                <span class="bar-label">DEC</span>
+                            </div>
+                            <div class="bar-pair">
+                                <div class="bar-income" style="height: 65%;"></div>
+                                <div class="bar-expense" style="height: 45%;"></div>
+                                <span class="bar-label">JAN</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <h3 class="text-sm font-bold mb-6">3-Month Net Trend</h3>
+                        <div style="height: 150px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative; padding-left: 1rem;">
+                            <!-- Simple Line Chart Svg -->
+                            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <polyline fill="none" stroke="var(--success)" stroke-width="2" points="0,40 50,20 100,30" />
+                                <polyline fill="none" stroke="var(--destructive)" stroke-width="2" points="0,60 50,50 100,55" />
+                            </svg>
+                            <div style="display: flex; justify-content: space-between; position: absolute; bottom: -1.5rem; left: 1rem; right: 0;">
+                                <span class="text-[10px] text-muted">NOV</span>
+                                <span class="text-[10px] text-muted">DEC</span>
+                                <span class="text-[10px] text-muted">JAN</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Categories -->
+                <div class="glass-card p-6">
+                    <h3 class="text-sm font-bold mb-6">Top Expense Categories</h3>
+                    <div class="flex flex-col gap-4" id="expense-categories">
+                        <!-- Bars injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoices Content -->
+            <div id="content-invoices" class="tab-content" style="display: none;">
+                <div class="glass-card p-6 mb-6">
+                    <h3 class="text-sm font-bold mb-4">Create Invoice</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                        <input id="inv-client" type="text" placeholder="Client name" style="padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; font-size: 0.875rem;">
+                        <input id="inv-amt" type="number" placeholder="Amount (USD)" style="padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; font-size: 0.875rem;">
+                        <input id="inv-desc" type="text" placeholder="Description" style="padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; font-size: 0.875rem;">
+                    </div>
+                    <button onclick="createInvoice()" class="btn-primary">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Create Invoice
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-3" id="invoice-list">
+                    <!-- Invoices here -->
+                </div>
+            </div>
+
+            <!-- Transactions Content -->
+            <div id="content-transactions" class="tab-content" style="display: none;">
+                <div class="flex flex-col gap-1" id="sme-tx-list">
+                    <!-- Transactions here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="logo-text mb-2">Business Profile</h2>
+            <p class="text-xs text-muted mb-6">Your SME profile feeds into your Zimscore.</p>
+            
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Business Name</label>
+                    <input id="p-biz-name" type="text" value="Moyo Electronics" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Category</label>
+                    <select id="p-biz-cat" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none;">
+                        <option>Retail</option>
+                        <option>Services</option>
+                        <option>Agriculture</option>
+                        <option>Technology</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="text-xs font-bold">Description</label>
+                    <textarea id="p-biz-desc" style="width: 100%; padding: 0.625rem; background: var(--secondary); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--foreground); outline: none; min-height: 60px;">Quality electronics in Harare CBD</textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-2 justify-end mt-8">
+                <button onclick="closeModal('profile-modal')" class="btn-secondary">Cancel</button>
+                <button onclick="saveProfile()" class="btn-primary">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="modal-overlay">
+        <div class="modal-content text-center" style="text-align: center;">
+            <h2 class="logo-text mb-2">QR Payment Link</h2>
+            <p class="text-xs text-muted mb-6">Share this with customers to receive payments.</p>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 1rem; width: fit-content; margin: 0 auto;">
+                <i data-lucide="qr-code" class="w-32 h-32 text-black"></i>
+            </div>
+            
+            <p class="text-xs text-muted mt-4">Wallet: ZIM-WAL-MOYO-7742</p>
+            <button onclick="alert('Link copied!')" class="btn-secondary mt-4" style="margin: 1rem auto 0;">Copy Link</button>
+            
+            <button onclick="closeModal('qr-modal')" class="btn-primary mt-6" style="width: 100%;">Close</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/core/mock-data.js"></script>
+    <script src="assets/js/core/auth.js"></script>
+    <script src="assets/js/components/layout.js"></script>
+    <script src="assets/js/pages/sme.js"></script>
+</body>
+</html>
